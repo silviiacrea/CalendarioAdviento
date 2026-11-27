@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento · Para Dudu</title>
+  <!-- Carga de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías clásicas navideñas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: "#0b2219",
+            forestDeep: "#06150f",
+            pine: "#143b2c",
+            pineLight: "#1e523e",
+            burgundy: "#721c29",
+            burgundyDark: "#4e111b",
+            gold: "#d4af37",
+            goldLight: "#f4df9e",
+            parchment: "#fcf8f0",
+            parchmentWarm: "#f4ead5",
+            ink: "#2b1d16"
+          },
+          fontFamily: {
+            serif: ["Cormorant Garamond", "Georgia", "serif"],
+            sans: ["Inter", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b2219;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.14), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(114, 28, 41, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(20, 59, 44, 0.7), #06150f 100%);
+      color: #fcf8f0;
+      min-height: 100vh;
+    }
+
+    /* Estilo clásico navideño de las 24 puertas */
+    .advent-door {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(244, 223, 158, 0.35);
+    }
+
+    .advent-door:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(212, 175, 55, 0.38);
+    }
+
+    .advent-door:active {
+      transform: scale(0.98);
+    }
+
+    .door-burgundy {
+      background: linear-gradient(145deg, #7e202e 0%, #4e111b 100%);
+      border: 2px solid #d4af37;
+    }
+
+    .door-pine {
+      background: linear-gradient(145deg, #1b4d39 0%, #0e2d21 100%);
+      border: 2px solid #d4af37;
+    }
+
+    .door-inner-frame {
+      border: 1px dashed rgba(244, 223, 158, 0.48);
+    }
+
+    .advent-door.is-opened {
+      background: linear-gradient(145deg, #24362d 0%, #16241d 100%);
+      border-color: rgba(212, 175, 55, 0.75);
+    }
+
+    @keyframes doorShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-door {
+      animation: doorShake 0.42s ease-in-out;
+    }
+
+    /* Scrollbar elegante para el modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(212, 175, 55, 0.12);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(114, 28, 41, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-forestDeep relative overflow-x-hidden flex flex-col">
+
+  <!-- Lienzo de nieve sutil de fondo -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Notificación flotante -->
+  <div id="toastBanner" role="status" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-burgundy text-parchment border border-gold shadow-2xl text-xs sm:text-sm font-medium text-center max-w-[92vw]">
+    Mensaje
+  </div>
+
+  <!-- Contenedor principal -->
+  <div class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-10">
+
+    <!-- Cabecera festiva -->
+    <header class="text-center mb-8 sm:mb-12">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-burgundy/85 border border-gold/60 text-goldLight text-xs font-semibold tracking-widest uppercase shadow-md mb-4">
+        <span>✦</span>
+        <span>Nuestro diciembre · 26/05</span>
+        <span>✦</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl font-bold text-parchment tracking-tight drop-shadow-md">
+        Calendario de Adviento
+      </h1>
+
+      <!-- Subtítulo romántico -->
+      <div class="mt-3 flex items-center justify-center gap-2 max-w-2xl mx-auto px-2">
+        <p id="subtitleDisplay" class="font-serif italic text-lg sm:text-2xl text-goldLight/95">
+          Veinticuatro días de versos e imágenes para sentirnos aún más cerquita. TE AMO
+        </p>
+      </div>
+
+      <!-- Barra de progreso de puertas abiertas -->
+      <div class="mt-6 max-w-md mx-auto rounded-2xl bg-pine/85 backdrop-blur-md border border-gold/45 px-5 py-3 shadow-xl">
+        <div class="flex items-center justify-center gap-3 text-xs sm:text-sm text-goldLight/95">
+          <span class="uppercase tracking-wider font-semibold">Casillas abiertas:</span>
+          <div class="w-28 sm:w-36 h-2.5 bg-forestDeep rounded-full overflow-hidden border border-gold/30">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-burgundy via-gold to-goldLight rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="progressText" class="font-bold text-goldLight">0 / 24</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cuadrícula de 24 puertas navideñas -->
+    <main>
+      <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 md:gap-5">
+        <!-- Las 24 casillas se renderizan aquí automáticamente -->
+      </div>
+    </main>
+
+    <!-- Dedicatoria inferior -->
+    <footer class="mt-12 sm:mt-16 text-center">
+      <div class="inline-block rounded-3xl bg-gradient-to-r from-burgundyDark/90 via-burgundy/90 to-burgundyDark/90 border border-gold/65 px-7 sm:px-10 py-5 shadow-2xl">
+        <div class="text-gold text-xs tracking-[0.25em] uppercase mb-1">✦ ❄ ✦</div>
+        <p class="font-serif text-2xl sm:text-3xl font-bold text-goldLight tracking-wide">
+          Para mi Dudu precioso. TE AMO ~ 26.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- VENTANA MODAL: TARJETA NAVIDEÑA DEL DÍA -->
+  <div id="dayModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-forestDeep/85 backdrop-blur-sm overflow-y-auto">
+    <div class="relative w-full max-w-2xl my-auto rounded-3xl bg-parchment text-ink border-2 border-gold shadow-2xl overflow-hidden">
+
+      <!-- Cabecera de la tarjeta modal -->
+      <div class="bg-gradient-to-r from-burgundyDark via-burgundy to-burgundyDark px-5 sm:px-7 py-4 text-parchment border-b-2 border-gold flex items-center justify-between gap-3">
+        <div>
+          <span id="modalDayBadge" class="inline-block text-[11px] font-bold uppercase tracking-widest text-goldLight">
+            Día 1 de Diciembre
+          </span>
+          <h2 id="modalTitle" class="font-serif text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Día 1 — Empieza diciembre
+          </h2>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Cerrar tarjeta" class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/45 text-goldLight border border-gold/40 flex items-center justify-center font-bold transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Contenido de la tarjeta modal -->
+      <div class="p-5 sm:p-7 bg-gradient-to-b from-parchment to-parchmentWarm max-h-[82vh] overflow-y-auto custom-scroll">
+
+        <!-- Tarjeta con imagen + poema -->
+        <div id="modalReadView">
+
+          <!-- Contenedor de imagen -->
+          <div id="modalImageWrapper" class="mb-5">
+            <div class="p-2.5 bg-white rounded-2xl border border-gold/60 shadow-md max-w-md mx-auto">
+              <img id="modalImageElement" src="" referrerpolicy="no-referrer" alt="Recuerdo del día" class="w-full max-h-72 object-contain rounded-xl mx-auto bg-parchmentWarm" />
+            </div>
+          </div>
+
+          <!-- Poema romántico -->
+          <div class="rounded-2xl bg-white/95 border border-gold/55 p-5 sm:p-7 shadow-sm relative">
+            <div class="text-center text-gold text-sm mb-2">✦ ❧ ✦</div>
+            <p id="modalPoemText" class="font-serif italic text-base sm:text-xl text-ink leading-relaxed whitespace-pre-line text-center">
+              Poema del día...
+            </p>
+            <div class="text-center text-gold text-sm mt-3">✦</div>
+          </div>
+        </div>
+
+        <!-- Navegación entre días ya desbloqueados -->
+        <div class="mt-6 pt-4 border-t border-gold/35 flex items-center justify-between gap-2">
+          <button id="prevDayBtn" type="button" class="px-3.5 py-2 rounded-xl bg-pine hover:bg-pineLight disabled:opacity-35 text-parchment text-xs sm:text-sm font-semibold transition">
+            ← Día anterior
+          </button>
+          <span id="modalCounterLabel" class="text-xs font-bold text-burgundy">
+            1 / 24
+          </span>
+          <button id="nextDayBtn" type="button" class="px-3.5 py-2 rounded-xl bg-pine hover:bg-pineLight disabled:opacity-35 text-parchment text-xs sm:text-sm font-semibold transition">
+            Día siguiente →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SUBTITLE = "Veinticuatro días de versos y recuerdos para cruzar la distancia hasta ti";
+
+    // 24 poemas e imágenes precargados para Dudu
+    const DEFAULT_DAYS = [
+      {
+        day: 1,
+        title: "Día 1 — Empieza diciembre",
+        poem: "Hoy se abre la primera ventana de este mes,\ny aunque los kilómetros insistan en medirnos,\ncada día que pasa es un paso hacia ti,\nuna excusa más para quererte sin prisa y sin medida.",
+        image: "https://i.pinimg.com/736x/27/47/b3/2747b3b015933af215a88614f4d20710.jpg"
+      },
+      {
+        day: 2,
+        title: "Día 2 — Al otro lado",
+        poem: "No hace falta que estés en la misma habitación\npara llenar de ruido bonito mi silencio;\nme basta una palabra tuya en la pantalla\npara que el día entero cambie de color.",
+        image: "https://i.pinimg.com/736x/85/26/ff/8526ffde2e72e0b7cde3c4231b7fe99c.jpg"
+      },
+      {
+        day: 3,
+        title: "Día 3 — Dos ositos en invierno",
+        poem: "Hace frío afuera, pero aquí dentro no:\ntengo tu nombre guardado como un abrigo,\ny cada vez que pienso en tu abrazo,\nel invierno se rinde antes de empezar.",
+        image: "https://i.pinimg.com/736x/6e/cd/51/6ecd5114186c8c1f053de77fe53aad04.jpg"
+      },
+      {
+        day: 4,
+        title: "Día 4 — Nuestro 26",
+        poem: "Hay fechas que se quedan tatuadas en el calendario\ny números que dejan de ser simples cifras;\ndesde que llegaste tú a mi vida,\nel veintiséis tiene tu sonrisa escrita.",
+        image: "https://i.pinimg.com/736x/e0/f5/8a/e0f58aafb34646faec86b8189cea2209.jpg"
+      },
+      {
+        day: 5,
+        title: "Día 5 — Tu voz",
+        poem: "Cuando cae la tarde y el mundo se apaga,\ntu voz cruza la distancia sin pedir permiso;\nes mi canción favorita al final del día,\nel único lugar donde siempre quiero volver.",
+        image: "https://i.pinimg.com/736x/be/fe/da/befeda421c590ec80617f968c90e4a99.jpg"
+      },
+      {
+        day: 6,
+        title: "Día 6 — Refugio",
+        poem: "No sé en qué rincón del mapa estaremos mañana,\nni cuántos días faltan para vernos sin pantallas,\npero tengo claro que mi hogar no tiene paredes:\nmi hogar empieza exactamente donde estás tú.",
+        image: "https://i.pinimg.com/736x/9c/58/65/9c58657ca5979436c3da2b656599bdea.jpg"
+      },
+      {
+        day: 7,
+        title: "Día 7 — Domingo contigo",
+        poem: "Ojalá este domingo tuviera tu café en mi mesa,\ntu mano buscando la mía sin mirar,\ny esa calma tuya que lo ordena todo\ncon solo quedarte un rato más a mi lado.",
+        image: "https://i.pinimg.com/736x/b2/a8/30/b2a830647901aa99fe41a7d6f525f4b8.jpg"
+      },
+      {
+        day: 8,
+        title: "Día 8 — Noche de partida",
+        poem: "Aunque nos separe una ciudad entera,\ncuando jugamos juntos desaparece el mapa;\nsomos dos contra el mundo en la misma pantalla,\nganando tiempo mientras llega el reencuentro.",
+        image: "https://i.pinimg.com/736x/c1/49/88/c1498883c00bf1d4b56f1f3847993a9c.jpg"
+      },
+      {
+        day: 9,
+        title: "Día 9 — Tu risa",
+        poem: "Me gusta cómo te ríes cuando algo te pilla por sorpresa,\nese segundo en el que se te ilumina la cara;\ndaría cualquier cosa por coleccionar tus risas\ny guardarlas todas para cuando te echo de menos.",
+        image: "https://i.pinimg.com/736x/40/ff/43/40ff43126692cec0dd0fff2005e03455.jpg"
+      },
+      {
+        day: 10,
+        title: "Día 10 — Lo que nos une",
+        poem: "La distancia solo sabe contar kilómetros,\npero no entiende de miradas ni de promesas;\nno sabe que tú y yo llevamos tiempo\ncaminando juntos mucho antes de tocarnos.",
+        image: "https://i.pinimg.com/1200x/20/09/38/200938c222a8b93cace679581f58ebd6.jpg"
+      },
+      {
+        day: 11,
+        title: "Día 11 — Casi a mitad de camino",
+        poem: "Cada hoja que arranco de este diciembre\nme acerca un poco más a tu mirada;\nno me pesa esperar cuando el destino\ntiene tu nombre al final del camino.",
+        image: "https://i.pinimg.com/736x/c6/25/6b/c6256b25c19c6ae824c5d97dd0ed83a4.jpg"
+      },
+      {
+        day: 12,
+        title: "Día 12 — Doce días",
+        poem: "Ya vamos por la mitad de este pequeño viaje,\ndoce ventanas abiertas hacia ti,\ny sigo descubriendo motivos nuevos\npara elegirte hoy igual que el primer día.",
+        image: "https://i.pinimg.com/736x/71/af/3e/71af3e1c18da2a006b68f4425d25dd79.jpg"
+      },
+      {
+        day: 13,
+        title: "Día 13 — Pequeños detalles",
+        poem: "Me enamoran tus manías, tu forma de hablar,\nla manera en que cuidas lo que quieres sin hacer ruido;\neres esa clase de persona rara y preciosa\nque hace bonito hasta el día más gris.",
+        image: "https://i.pinimg.com/1200x/83/5b/34/835b3421d122d01240e5723c48cf317e.jpg"
+      },
+      {
+        day: 14,
+        title: "Día 14 — Hilo invisible",
+        poem: "Hay días en los que te siento tan cerca\nque casi olvido que nos separa un viaje;\ncomo si existiera un hilo invisible\ntirando suave de mi pecho hacia el tuyo.",
+        image: "https://i.pinimg.com/736x/bc/ae/38/bcae38c9c339b0a84d7e21bef197acd5.jpg"
+      },
+      {
+        day: 15,
+        title: "Día 15 — El mismo cielo",
+        poem: "Cuando mires hacia arriba esta noche,\nrecuerda que compartimos exactamente las mismas estrellas;\nla luna te mira a ti antes de mirarme a mí,\ny en ese reflejo nos encontramos.",
+        image: "https://i.pinimg.com/736x/09/13/56/091356c9e440ee0cb7f3a820dc1e4f5a.jpg"
+      },
+      {
+        day: 16,
+        title: "Día 16 — Mi lugar favorito",
+        poem: "Si me dieran a elegir cualquier rincón del mundo,\nno pediría playas ni ciudades lejanas;\npediría cinco minutos en el hueco de tu cuello\ndonde el tiempo se detiene y todo está bien.",
+        image: "https://i.pinimg.com/736x/97/d2/1e/97d21ea3b217e7857b02da3f739dbf7d.jpg"
+      },
+      {
+        day: 17,
+        title: "Día 17 — Abrazos acumulados",
+        poem: "Te debo tantos abrazos que he perdido la cuenta,\ntantos besos pendientes que ya tienen intereses;\nprepárate para cuando volvamos a vernos,\nporque pienso cobrármelos todos uno a uno.",
+        image: "https://i.pinimg.com/736x/76/f1/72/76f172fe6e2a5bf0b62c652ced7adab1.jpg"
+      },
+      {
+        day: 18,
+        title: "Día 18 — Querer bonito",
+        poem: "Contigo aprendí que querer no es tener prisa,\nsino saber quedarse incluso desde lejos;\nes construir algo firme paso a paso\nsabiendo que lo mejor aún está por llegar.",
+        image: "https://i.pinimg.com/736x/27/9b/94/279b94abbf2e9e34e07c4992e5001a4a.jpg"
+      },
+      {
+        day: 19,
+        title: "Día 19 — Luces de diciembre",
+        poem: "Las calles se llenan de luces de colores,\npero ninguna brilla como tus ojos cuando me miras;\ntú eres mi fiesta favorita de este año,\nel regalo que no cabe en ninguna caja.",
+        image: "https://i.pinimg.com/736x/36/18/80/361880b02b676384516de32e19b6fbf8.jpg"
+      },
+      {
+        day: 20,
+        title: "Día 20 — Tan cerca",
+        poem: "A veces cierro los ojos y te imagino aquí,\nriéndote de cualquier tontería mía;\ny me doy cuenta de que la distancia es mentira\ncuando alguien vive dentro de ti como tú en mí.",
+        image: "https://i.pinimg.com/736x/91/08/a9/9108a94a074244e24147d8f91cd96db9.jpg"
+      },
+      {
+        day: 21,
+        title: "Día 21 — La noche más larga",
+        poem: "Hoy es la noche más larga de todo el invierno,\npero contigo hasta la oscuridad tiene abrigo;\nporque desde que caminas conmigo, Dudu,\nninguna noche vuelve a sentirse fría.",
+        image: "https://i.pinimg.com/736x/af/82/61/af8261aff6ec66ee90aae77e0884c6de.jpg"
+      },
+      {
+        day: 22,
+        title: "Día 22 — Dos días",
+        poem: "Ya casi tocamos el final de esta cuenta atrás,\ny mi corazón late un poco más rápido;\ngracias por ser mi compañero, mi paz y mi alegría\nen cada kilómetro de esta historia.",
+        image: "https://i.pinimg.com/736x/fc/bc/dd/fcbcdd24a1241b3822a0e361b76fd2bb.jpg"
+      },
+      {
+        day: 23,
+        title: "Día 23 — Víspera",
+        poem: "Mañana se cierra este calendario de veinticuatro días,\npero lo nuestro no entiende de fechas finales;\nsolo es el principio de todo lo que nos queda\npor vivir, reír y celebrar juntos.",
+        image: "https://i.pinimg.com/736x/a0/87/75/a087758dfd1a6f1da8e75f42a0d7fb45.jpg"
+      },
+      {
+        day: 24,
+        title: "Día 24 — Nochebuena para mi Dudu",
+        poem: "Llegó el último día y mi único deseo es sencillo:\nque nunca olvides cuánto te amo y te admiro.\nGracias por existir, por ser mi Dudu precioso,\ny por hacer de nuestro 26 mi lugar favorito en el mundo.",
+        image: "https://i.pinimg.com/736x/3c/2a/0f/3c2a0f0f160e5e640e04bb27b8cf14bc.jpg"
+      }
+    ];
+
+    // Adornos navideños en SVG para las esquinas de cada puerta
+    const ORNAMENTS_SVG = [
+      `<svg class="w-5 h-5 text-goldLight/85" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z"/></svg>`,
+      `<svg class="w-5 h-5 text-goldLight/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="14" r="7"/><path d="M10 7h4v-2h-4zM12 2v3"/></svg>`,
+      `<svg class="w-5 h-5 text-goldLight/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>`,
+      `<svg class="w-5 h-5 text-goldLight/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l-6 7h4l-5 7h14l-5-7h4l-6-7zM12 17v4"/></svg>`
+    ];
+
+    const STORAGE_OPENED_KEY = "advent_dudu_gift_opened_v1";
+
+    let openedDays = new Set();
+    let activeDayNum = 1;
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    function loadOpenedState() {
+      const savedOpened = safeStorageGet(STORAGE_OPENED_KEY);
+      if (savedOpened) {
+        try {
+          openedDays = new Set(JSON.parse(savedOpened));
+        } catch (e) {
+          openedDays = new Set();
+        }
+      }
+    }
+
+    function persistOpened() {
+      safeStorageSet(STORAGE_OPENED_KEY, JSON.stringify(Array.from(openedDays)));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toastBanner");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3600);
+    }
+
+    // Solo desbloquea cada día cuando llega su fecha en diciembre (o si ya pasó diciembre de 2026)
+    function isDoorUnlocked(dayNum) {
+      const now = new Date();
+      if (now.getFullYear() > 2026) return true;
+      if (now.getMonth() === 11 && now.getDate() >= dayNum) {
+        return true;
+      }
+      return false;
+    }
+
+    // Manejador de clic en cada puerta
+    function handleDoorClick(dayNum, btnEl) {
+      if (!isDoorUnlocked(dayNum)) {
+        if (btnEl) {
+          btnEl.classList.remove("shake-door");
+          void btnEl.offsetWidth;
+          btnEl.classList.add("shake-door");
+        }
+        showToast(`¡Aún no, Dudu! Esta casilla se abre el ${dayNum} de diciembre ❤️`);
+        return;
+      }
+      openDay(dayNum);
+    }
+
+    // Renderizar las 24 casillas en la cuadrícula
+    function renderGrid() {
+      const grid = document.getElementById("calendarGrid");
+      if (!grid) return;
+      let html = "";
+
+      for (let i = 0; i < 24; i++) {
+        const item = DEFAULT_DAYS[i];
+        const dayNum = item.day;
+        const unlocked = isDoorUnlocked(dayNum);
+        const isOpened = unlocked && openedDays.has(dayNum);
+        const ornament = ORNAMENTS_SVG[i % ORNAMENTS_SVG.length];
+        const colorClass = (i % 2 === 0) ? "door-burgundy" : "door-pine";
+
+        const statusBadge = isOpened
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold/20 border border-gold/60 text-goldLight text-[10px] font-semibold">Abierta ✦</span>`
+          : unlocked
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/25 text-parchment/90 text-[10px] font-medium">Abrir</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/40 text-goldLight/75 text-[10px] font-medium">🔒 ${dayNum} Dic</span>`;
+
+        html += `
+          <button
+            type="button"
+            data-day="${dayNum}"
+            onclick="handleDoorClick(${dayNum}, this)"
+            class="advent-door ${colorClass} ${isOpened ? "is-opened" : ""} rounded-2xl p-2 sm:p-2.5 aspect-[4/4.3] flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-goldLight"
+          >
+            <div class="door-inner-frame w-full h-full rounded-xl p-2 sm:p-3 flex flex-col items-center justify-between">
+              <div class="w-full flex items-center justify-between">
+                ${ornament}
+                <span class="text-goldLight/70 text-[10px]">✦</span>
+              </div>
+
+              <span class="font-serif text-3xl sm:text-5xl font-bold text-goldLight drop-shadow tracking-tight">
+                ${dayNum}
+              </span>
+
+              <div class="mt-0.5">
+                ${statusBadge}
+              </div>
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let validOpened = 0;
+      openedDays.forEach((d) => {
+        if (isDoorUnlocked(d)) validOpened++;
+      });
+      const percent = Math.round((validOpened / 24) * 100);
+      const progressText = document.getElementById("progressText");
+      const progressBar = document.getElementById("progressBar");
+      if (progressText) progressText.textContent = `${validOpened} / 24`;
+      if (progressBar) progressBar.style.width = `${percent}%`;
+    }
+
+    // Abrir la ventana modal de un día desbloqueado
+    function openDay(dayNum) {
+      if (!isDoorUnlocked(dayNum)) return;
+
+      activeDayNum = dayNum;
+      const item = DEFAULT_DAYS[dayNum - 1];
+      if (!item) return;
+
+      openedDays.add(dayNum);
+      persistOpened();
+      renderGrid();
+
+      document.getElementById("modalDayBadge").textContent = `${dayNum} de Diciembre`;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalPoemText").textContent = item.poem;
+      document.getElementById("modalCounterLabel").textContent = `${dayNum} / 24`;
+
+      const imgWrapper = document.getElementById("modalImageWrapper");
+      const imgEl = document.getElementById("modalImageElement");
+      if (item.image && item.image.trim() !== "") {
+        imgEl.src = item.image;
+        imgWrapper.classList.remove("hidden");
+      } else {
+        imgWrapper.classList.add("hidden");
+      }
+
+      document.getElementById("prevDayBtn").disabled = dayNum <= 1 || !isDoorUnlocked(dayNum - 1);
+      document.getElementById("nextDayBtn").disabled = dayNum >= 24 || !isDoorUnlocked(dayNum + 1);
+      document.getElementById("dayModal").classList.remove("hidden");
+    }
+
+    function closeDayModal() {
+      document.getElementById("dayModal").classList.add("hidden");
+    }
+
+    // Nieve suave cayendo en el fondo
+    function initSnowCanvas() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.5 + 1,
+        vy: Math.random() * 0.65 + 0.25,
+        vx: Math.random() * 0.4 - 0.2,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(252, 248, 240, ${f.alpha})`;
+          ctx.fill();
+
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > h + 5) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      animateSnow();
+    }
+
+    // Inicialización
+    function initCalendarApp() {
+      loadOpenedState();
+      document.getElementById("subtitleDisplay").textContent = DEFAULT_SUBTITLE;
+      renderGrid();
+      initSnowCanvas();
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeDayModal);
+      document.getElementById("dayModal").addEventListener("click", (e) => {
+        if (e.target.id === "dayModal") closeDayModal();
+      });
+
+      document.getElementById("prevDayBtn").addEventListener("click", () => {
+        if (activeDayNum > 1 && isDoorUnlocked(activeDayNum - 1)) {
+          openDay(activeDayNum - 1);
+        }
+      });
+
+      document.getElementById("nextDayBtn").addEventListener("click", () => {
+        if (activeDayNum < 24 && isDoorUnlocked(activeDayNum + 1)) {
+          openDay(activeDayNum + 1);
+        }
+      });
+    }
+
+    window.handleDoorClick = handleDoorClick;
+    window.openDay = openDay;
+    window.closeDayModal = closeDayModal;
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initCalendarApp);
+    } else {
+      initCalendarApp();
+    }
+  </script>
+</body>
+</html>
