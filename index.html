@@ -124,7 +124,7 @@
     <header class="text-center mb-8 sm:mb-12">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-burgundy/85 border border-gold/60 text-goldLight text-xs font-semibold tracking-widest uppercase shadow-md mb-4">
         <span>✦</span>
-        <span>Nuestro diciembre · 26/05</span>
+        <span>Nuestro Diciembre juntos. 26/05</span>
         <span>✦</span>
       </div>
 
@@ -135,7 +135,7 @@
       <!-- Subtítulo romántico -->
       <div class="mt-3 flex items-center justify-center gap-2 max-w-2xl mx-auto px-2">
         <p id="subtitleDisplay" class="font-serif italic text-lg sm:text-2xl text-goldLight/95">
-          Veinticuatro días de versos e imágenes para sentirnos aún más cerquita. TE AMO
+          Veinticuatro días de versos e imágenes para sentirnos cerquita. TE AMO
         </p>
       </div>
 
@@ -168,6 +168,16 @@
       </div>
     </footer>
   </div>
+
+  <!-- Pestaña discreta inferior: SOLO BUBU (Modo previsualización) -->
+  <button
+    id="bubuPreviewTab"
+    type="button"
+    onclick="toggleBubuPreview()"
+    class="fixed bottom-0 right-4 z-30 px-3.5 py-1.5 rounded-t-xl bg-burgundyDark/90 hover:bg-burgundy text-goldLight/85 hover:text-goldLight border-t border-x border-gold/45 text-[11px] font-semibold tracking-widest uppercase shadow-lg backdrop-blur-sm transition"
+  >
+    SOLO BUBU
+  </button>
 
   <!-- VENTANA MODAL: TARJETA NAVIDEÑA DEL DÍA -->
   <div id="dayModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-forestDeep/85 backdrop-blur-sm overflow-y-auto">
@@ -390,6 +400,7 @@
 
     let openedDays = new Set();
     let activeDayNum = 1;
+    let bubuPreviewMode = false;
 
     function safeStorageGet(key) {
       try {
@@ -420,25 +431,44 @@
       safeStorageSet(STORAGE_OPENED_KEY, JSON.stringify(Array.from(openedDays)));
     }
 
+    let toastTimeout = null;
     function showToast(message) {
-      const toast = document.getElementById("toastBanner");
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.remove("hidden");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 3600);
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove("hidden");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3200);
     }
 
-    // Solo desbloquea cada día cuando llega su fecha en diciembre (o si ya pasó diciembre de 2026)
+    // Solo desbloquea cada día cuando llega su fecha en diciembre (o si está activo el modo SOLO BUBU)
     function isDoorUnlocked(dayNum) {
+      if (bubuPreviewMode) return true;
       const now = new Date();
       if (now.getFullYear() > 2026) return true;
       if (now.getMonth() === 11 && now.getDate() >= dayNum) {
         return true;
       }
       return false;
+    }
+
+    // Alternar modo previsualización SOLO BUBU
+    function toggleBubuPreview() {
+      bubuPreviewMode = !bubuPreviewMode;
+      const btn = document.getElementById("bubuPreviewTab");
+      if (btn) {
+        btn.textContent = bubuPreviewMode ? "SOLO BUBU · PREVIEW ON" : "SOLO BUBU";
+        btn.classList.toggle("bg-gold", bubuPreviewMode);
+        btn.classList.toggle("text-forestDeep", bubuPreviewMode);
+      }
+      renderGrid();
+      showToast(
+        bubuPreviewMode
+          ? "Modo previsualización activado: ya puedes revisar los 24 días"
+          : "Modo normal activado: bloqueado por fecha real"
+      );
     }
 
     // Manejador de clic en cada puerta
@@ -625,6 +655,7 @@
     window.handleDoorClick = handleDoorClick;
     window.openDay = openDay;
     window.closeDayModal = closeDayModal;
+    window.toggleBubuPreview = toggleBubuPreview;
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", initCalendarApp);
